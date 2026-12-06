@@ -5,6 +5,8 @@ The Now & Love website and the private sessions booking system.
 - `public/` is the site Netlify serves, including the booking page at `/book/` and Jorge's studio at `/admin/`.
 - `netlify/functions/api.mjs` is the booking back end at `/api/*`. Bookings, hours and messages are stored in Netlify Blobs.
 
+- `src/ascension/` is the source of the homepage's ascension scene (Jorge's teaching rising through the clouds). After editing it, run `sh src/ascension/build.sh` from the repository root to write it into `public/index.html`.
+
 Deploys happen automatically when this repository changes. Drag-and-drop deploys cannot run the back end, so do not use them for this site.
 
 ## Settings (Netlify > Project configuration > Environment variables)

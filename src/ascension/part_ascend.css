@@ -1,0 +1,53 @@
+/* ---- The ascension: Jorge's teaching, rising through the clouds ---- */
+.asc{padding:0;margin-top:0;display:block;border-top:0;position:relative;scroll-margin-top:0}
+.asc-stage{position:relative;border-radius:28px;overflow:hidden;padding:4.5rem 1.2rem 4rem;text-align:center;background:linear-gradient(180deg,#a9a6f4,#8fb0f3 55%,#6fb4f0);--asc-ink:#1b0f45;--asc-soft:rgba(27,15,69,.72);--asc-halo:rgba(255,255,255,.75);--asc-love:#b3208c}
+.asc-cv{display:none;position:absolute;inset:0;width:100%;height:100%}
+.asc-safe{position:relative;display:grid;gap:2.6rem;justify-items:center}
+.asc .asc-eye{color:var(--asc-soft);justify-content:center;text-align:center;text-shadow:0 0 14px var(--asc-halo)}
+.asc .asc-eye .dot{background:var(--asc-love);box-shadow:0 0 10px var(--asc-love)}
+.asc-lines{display:grid;gap:2.6rem;justify-items:center;width:100%}
+.asc-b{display:grid;gap:.35rem;justify-items:center;width:100%;max-width:min(92vw,980px)}
+.asc-b>*{margin:0;max-width:none;color:var(--asc-ink);text-shadow:0 0 22px var(--asc-halo),0 0 3px var(--asc-halo);will-change:transform,opacity}
+.asc-l{font-family:var(--font-display);font-weight:300;font-size:clamp(1.95rem,min(6.4vw,7.4vh),4.5rem);line-height:1.12;letter-spacing:.01em;text-wrap:balance;padding-bottom:.08em}
+.asc-l em{font-style:italic;color:var(--asc-love)}
+.asc-xl{font-size:clamp(2.3rem,min(8vw,9vh),5.6rem);font-weight:400}
+.asc-s{font-family:var(--font-display);font-style:italic;font-weight:400;font-size:clamp(1.2rem,min(3.4vw,3.6vh),1.9rem);line-height:1.3;color:var(--asc-soft)}
+.asc-k{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--asc-soft);margin-top:.5rem}
+.asc-heart{width:clamp(34px,6vw,54px);height:auto;margin-top:.5rem;fill:#ff4fb8;filter:drop-shadow(0 0 14px rgba(255,79,184,.75)) drop-shadow(0 0 3px rgba(255,255,255,.9));animation:ascBeat 1.5s ease-in-out infinite}
+@keyframes ascBeat{0%,to{scale:1}12%{scale:1.2}24%{scale:1}36%{scale:1.13}48%{scale:1}}
+.asc-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:1.3rem;text-shadow:none}
+.asc-acts .btn{width:auto}
+
+/* Live mode: the stage pins to the screen and the scroll drives the climb */
+.asc.asc-live{height:620vh;width:var(--asc-w,100vw);margin-left:calc(50% - var(--asc-w,100vw) / 2)}
+.asc-live .asc-stage{position:sticky;top:0;height:100vh;border-radius:0;padding:0;background:none}
+.asc-live .asc-cv{display:block}
+.asc-live .asc-safe{position:absolute;inset:0 0 auto;height:100vh;height:100svh;display:block;pointer-events:none}
+.asc-live .asc-eye{display:flex;max-width:none;position:absolute;left:0;right:0;top:calc(var(--navH,60px) + env(safe-area-inset-top,0px) + 1.1rem);padding:0 1rem;transition:opacity .5s ease}
+.asc-live .asc-lines{position:absolute;left:0;right:0;top:56.5%;bottom:0;display:block}
+.asc-live .asc-stage.asc-night{--asc-ink:#f4eeff;--asc-soft:rgba(233,222,255,.8);--asc-halo:rgba(8,4,24,.9);--asc-love:#ff7ad9}
+.asc-live .asc-b{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 1.1rem}
+.asc-live .asc-b>*{opacity:0;transition:color .4s ease,text-shadow .4s ease}
+.asc-live .asc-eye,.asc-live .asc-skip{transition:color .4s ease,opacity .5s ease}
+.asc-live .asc-acts{visibility:hidden}
+.asc-live .asc-b.asc-on .asc-acts{visibility:visible;pointer-events:auto}
+.asc-live .asc-fin .asc-l{background:linear-gradient(180deg,#fff 12%,#e2d2ff 55%,#ff9ee0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 22px rgba(190,140,255,.55));padding-bottom:.14em}
+.asc-skip{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));font-family:var(--font-mono);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--asc-soft);text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:.4rem .8rem;pointer-events:auto;opacity:.75;display:none}
+.asc-live .asc-skip{display:inline-block}
+.asc-skip:hover,.asc-skip:focus-visible{opacity:1}
+@media(max-width:560px){.asc-live .asc-lines{top:55%}.asc-b{gap:.25rem}}
+@media(max-height:520px){.asc-live .asc-eye,.asc-live .asc-k{display:none}.asc-live .asc-lines{top:58%}.asc-acts{margin-top:.6rem}.asc-acts .btn{padding:.6rem 1.1rem}}
+
+/* The ribbon of his words */
+.nl-rib{position:relative;z-index:1;margin:2.4rem calc(-1*max(16px,env(safe-area-inset-left,0px))) 0;overflow:hidden;padding:.9rem 0 1rem;border-block:1px solid var(--line-2);background:linear-gradient(90deg,rgba(106,61,240,.08),rgba(255,106,213,.1),rgba(77,200,255,.08));-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.nl-rib-t{display:flex;width:max-content;animation:nlRib 46s linear infinite}
+.nl-rib-t span{font-family:var(--font-display);font-style:italic;font-weight:300;font-size:clamp(1.35rem,3.2vw,2rem);line-height:1.3;white-space:nowrap;padding:0 1.1rem;color:#e9defF}
+.nl-rib-t span:nth-child(3n+1){color:#fff}
+.nl-rib-t span:nth-child(3n+2){color:var(--pink)}
+.nl-rib-t i{align-self:center;width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);flex:none}
+@keyframes nlRib{to{transform:translateX(-50%)}}
+
+/* Page progress: the light climbs from root to crown as you scroll */
+.nl-prog{position:absolute;left:0;right:0;bottom:-2px;height:2px;transform-origin:0 50%;transform:scaleX(var(--nlp,0));background:linear-gradient(90deg,var(--root),var(--sacral),var(--solar),var(--heart),var(--throat),var(--third),var(--crown));box-shadow:0 0 12px rgba(197,140,255,.7);pointer-events:none}
+
+@media(prefers-reduced-motion:reduce){.nl-rib-t{animation:none}.asc-heart{animation:none}}
