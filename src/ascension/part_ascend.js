@@ -29,7 +29,9 @@
   var stage = document.getElementById('ascStage');
   var cv = document.getElementById('ascCv');
   var safe = document.getElementById('ascSafe');
-  var live = !!(sec && stage && cv && cv.getContext && !NL.reduce);
+  /* Reduce Motion phones still get the scene, scroll-driven only: nothing drifts, pulses or streaks on its own. */
+  var calm = !!NL.reduce;
+  var live = !!(sec && stage && cv && cv.getContext);
 
   if (live) {
     doc.style.setProperty('--asc-w', doc.clientWidth + 'px');
@@ -40,6 +42,7 @@
   if (!live) return;
 
   var ctx = cv.getContext('2d');
+  if (!ctx) { sec.classList.remove('asc-live'); stage.classList.remove('asc-night'); return; }
   var beats = [].slice.call(sec.querySelectorAll('.asc-b'));
   /* how long each beat holds the screen, as a share of the climb */
   var WT = [1.05, 0.8, 1, 0.9, 1.1, 1.7, 0.9, 1], P0 = 0.045, P1 = 0.93, BS = [], BL = [], wsum = 0;
@@ -248,9 +251,22 @@
     }
   }
 
+  var dead = false;
+  function fail(err) {
+    /* If anything goes wrong on a device, fall back to the still version of the section, never a broken one. */
+    dead = true; stop();
+    sec.classList.remove('asc-live'); stage.classList.remove('asc-night');
+    for (var b = 0; b < beats.length; b++) for (var j = 0; j < beats[b]._k.length; j++) { beats[b]._k[j].style.opacity = ''; beats[b]._k[j].style.transform = ''; }
+    if (window.console) console.warn('ascension scene stopped', err);
+  }
   function frame(now) {
+    if (dead) return;
     if (running) raf = requestAnimationFrame(frame);
+    try { draw(now); } catch (err) { fail(err); }
+  }
+  function draw(now) {
     var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now; T += dt;
+    var Tm = calm ? 0 : T;
 
     var rc = sec.getBoundingClientRect(), span = rc.height - H;
     var p = span > 0 ? clamp(-rc.top / span) : 0;
@@ -297,16 +313,16 @@
       glow(W * 0.86, H * 0.52, Math.max(W, H) * 0.45, [255, 106, 213], 0.12);
       ctx.fillStyle = '#fff';
       for (i = 0; i < 130; i++) {
-        var sx2 = hash(i, 1) * W, sy2 = ((hash(i, 2) + T * 0.004 * (1 + i % 3) + ps * (0.6 + (i % 4) * 0.5)) % 1) * H;
+        var sx2 = hash(i, 1) * W, sy2 = ((hash(i, 2) + Tm * 0.004 * (1 + i % 3) + ps * (0.6 + (i % 4) * 0.5)) % 1) * H;
         var sz = 0.6 + hash(i, 3) * 1.3;
-        ctx.globalAlpha = spaceA * (0.3 + 0.7 * Math.abs(Math.sin(T * (0.5 + hash(i, 4)) + i)));
+        ctx.globalAlpha = spaceA * (0.3 + 0.7 * Math.abs(Math.sin(Tm * (0.5 + hash(i, 4)) + i)));
         ctx.fillRect(sx2, sy2, sz, sz);
       }
       ctx.globalAlpha = 1;
     }
 
     /* clouds fall past as the figure climbs; scrolling back lifts them again */
-    var dy = 60 * (H / 900) * dt + dp * H * 7.5;
+    var dy = (calm ? 0 : 60 * (H / 900) * dt) + dp * H * 7.5;
     for (i = 0; i < clouds.length; i++) {
       c = clouds[i];
       c.y += dy * c.f;
@@ -322,7 +338,7 @@
       var cw = Math.max(W * 0.62, 420), ch = cw * 340 / 560, step = cw * 0.4;
       var nrow = Math.ceil(W / step) + 4, total = nrow * step;
       for (var row = 0; row < 2; row++) {
-        var sc = row ? 1.3 : 0.85, off = (T * (row ? 9 : 5) + row * 137) % total;
+        var sc = row ? 1.3 : 0.85, off = (Tm * (row ? 9 : 5) + row * 137) % total;
         ctx.globalAlpha = spaceA * (row ? 1 : 0.8);
         for (i = 0; i < nrow; i++) {
           var x = ((i * step + off) % total) - cw * sc * 0.6;
@@ -339,7 +355,7 @@
     }
 
     /* the figure */
-    var yy0 = fy - Math.max(0, Math.min(SH * 0.035, fy - fh / 2 - 84)) * ss(FS, FS + 0.08, ps) + Math.sin(T * 1.1) * fh * 0.018;
+    var yy0 = fy - Math.max(0, Math.min(SH * 0.035, fy - fh / 2 - 84)) * ss(FS, FS + 0.08, ps) + Math.sin(Tm * 1.1) * fh * 0.018;
     var lit = [], sum = 0, ar = 0, ag = 0, ab = 0;
     for (i = 0; i < 7; i++) {
       var th = 0.07 + i * (DS - 0.13) / 6; lit[i] = ss(th, th + 0.035, ps);
@@ -352,8 +368,8 @@
       ctx.globalCompositeOperation = 'lighter';
       var R = Math.max(W, H) * 0.78 * (0.55 + 0.45 * Lm);
       for (i = 0; i < 2; i++) {
-        ctx.save(); ctx.translate(hx, hy); ctx.rotate((i ? -1 : 1) * T * (i ? 0.03 : 0.045) + i * 1.3);
-        ctx.globalAlpha = Lm * (i ? 0.6 : 0.95) * (0.85 + 0.15 * Math.sin(T * 0.9 + i * 2));
+        ctx.save(); ctx.translate(hx, hy); ctx.rotate((i ? -1 : 1) * Tm * (i ? 0.03 : 0.045) + i * 1.3);
+        ctx.globalAlpha = Lm * (i ? 0.6 : 0.95) * (0.85 + 0.15 * Math.sin(Tm * 0.9 + i * 2));
         ctx.drawImage(raysSp, -R, -R, R * 2, R * 2);
         ctx.restore();
       }
@@ -377,10 +393,10 @@
     ctx.globalAlpha = 1;
 
     var hp = ss(BS[0] + 0.3 * BL[0], BS[0] + 0.6 * BL[0], ps) * (1 - ss(BS[0] + 0.7 * BL[0], BS[0] + 1.05 * BL[0], ps));
-    if (hp > 0.004) glow(fx, hy, 40 * k * (1 + 0.15 * Math.sin(T * 5)), [255, 79, 184], 0.9 * hp);
+    if (hp > 0.004) glow(fx, hy, 40 * k * (1 + 0.15 * Math.sin(Tm * 5)), [255, 79, 184], 0.9 * hp);
     for (i = 0; i < 7; i++) {
       if (lit[i] < 0.01) continue;
-      var cy = yy0 + CHY[i] * k, pu = 1 + 0.14 * Math.sin(T * 2.2 + i);
+      var cy = yy0 + CHY[i] * k, pu = 1 + 0.14 * Math.sin(Tm * 2.2 + i);
       glow(fx, cy, 17 * k * pu, CHC[i], 0.95 * lit[i]);
       ctx.globalAlpha = lit[i]; ctx.fillStyle = 'rgb(' + Math.round(mix(CHC[i][0], 255, 0.55)) + ',' + Math.round(mix(CHC[i][1], 255, 0.55)) + ',' + Math.round(mix(CHC[i][2], 255, 0.55)) + ')';
       ctx.beginPath(); ctx.arc(fx, cy, 3.3 * k, 0, 6.2832); ctx.fill();
@@ -394,7 +410,7 @@
 
     /* speed: light streaks when the scroll moves fast */
     var sp = Math.min(1, sv * 2.4);
-    if (sp > 0.03) {
+    if (!calm && sp > 0.03) {
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
       for (i = 0; i < 28; i++) {
         var hxs = (Math.sin(i * 127.1) * 43758.5453) % 1; hxs = hxs < 0 ? hxs + 1 : hxs;
@@ -423,16 +439,16 @@
     texts();
   }
 
-  function start() { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+  function start() { if (running || dead) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
   function stop() { running = false; cancelAnimationFrame(raf); }
 
-  resize();
+  try { resize(); } catch (err) { fail(err); return; }
   var rt = 0;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
     rt = setTimeout(function () {
       doc.style.setProperty('--asc-w', doc.clientWidth + 'px');
-      resize();
+      try { resize(); } catch (err) { fail(err); return; }
       if (!running) frame(performance.now());
     }, 160);
   });
